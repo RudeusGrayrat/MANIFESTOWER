@@ -114,13 +114,13 @@ const DatosPlanta = ({ set, initialData }) => {
                 placeholder="Ej: 0111 - CULTIVO DE CEREALES"
             />
 
-            {/* Sector */}
+            {/* Sector y subsector se registran en un mismo campo */}
             <Input
-                label="Sector"
+                label="Sector / Subsector"
                 name="sector"
                 value={form.sector}
                 setForm={setForm}
-                placeholder="Escriba el sector"
+                placeholder="Ej: Manufactura / Alimentos"
             />
             <Input
                 label="Coordenada Norte"

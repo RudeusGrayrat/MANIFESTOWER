@@ -60,7 +60,7 @@ const DetailGenerador = ({ setShowDetail, selected }) => {
                                 <PDetail content="Dirección: " value={planta.direccion} />
                                 <PDetail content="Ubigeo: " value={planta.ubigeoId?.codigo} />
                                 <PDetail content="Actividad Económica: " value={planta.actividadEconomica} />
-                                <PDetail content="Sector" value={planta.sector} />
+                                <PDetail content="Sector / Subsector" value={planta.sector} />
                                 <PDetail content="Coordenadas Utm: " value={planta.coordenadasUtm ? `Norte: ${planta.coordenadasUtm.norte}, Este: ${planta.coordenadasUtm.este}, Zona: ${planta.coordenadasUtm.zona}` : "No registrado"} />
                             </div>
                         ))
