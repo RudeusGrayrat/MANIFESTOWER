@@ -37,8 +37,10 @@ const Ubigeo = ({ value, onChange }) => {
         if (e.value?._id) {
           setSelected(e.value);
           onChange(e.value._id);
-        } else if (!e.value) {
-          setSelected(null);
+        } else {
+          // Mientras se escribe, PrimeReact entrega un texto y no una opción.
+          // Debemos conservarlo para que el buscador no borre el input.
+          setSelected(e.value || null);
           onChange("");
         }
       }}

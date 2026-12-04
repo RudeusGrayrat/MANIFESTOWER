@@ -1,9 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Input from "../../../ui/inputs/Input";
 import CardPlegable from "../../../ui/cards/CardPlegable";
+import { AutoComplete } from "primereact/autocomplete";
+import axios from "../../../api/axios";
 
 const DatosPlanta = ({ set, initialData }) => {
     const [ubigeoOptions, setUbigeoOptions] = useState([]);
+    const [ubigeoSeleccionado, setUbigeoSeleccionado] = useState(
+        typeof initialData?.ubigeoId === "object" && initialData.ubigeoId
+            ? initialData.ubigeoId
+            : null
+    );
+    const debounceUbigeo = useRef(null);
     const [form, setForm] = useState({
         denominacion: initialData?.denominacion || "",
         tipoPlanta: initialData?.tipoPlanta || "",
@@ -58,6 +66,36 @@ const DatosPlanta = ({ set, initialData }) => {
             numeroResolucionIga: form.numeroResolucionIga,
         })
     }, [form]);
+
+    useEffect(() => () => clearTimeout(debounceUbigeo.current), []);
+
+    const buscarUbigeo = ({ query }) => {
+        clearTimeout(debounceUbigeo.current);
+        debounceUbigeo.current = setTimeout(async () => {
+            try {
+                const { data } = await axios.get("/certificaciones/getUbigeoPaginacion", {
+                    params: { page: 0, limit: 20, search: query, estado: "ACTIVO" },
+                });
+                setUbigeoOptions(data.data || []);
+            } catch {
+                setUbigeoOptions([]);
+            }
+        }, 250);
+    };
+
+    const seleccionarUbigeo = (event) => {
+        const seleccion = event.value;
+        if (seleccion?._id) {
+            setUbigeoSeleccionado(seleccion);
+            setForm((prev) => ({ ...prev, ubigeoId: seleccion._id }));
+            return;
+        }
+
+        // El texto de búsqueda no es el valor que se guarda. Se conserva
+        // visualmente hasta que el usuario elija una opción válida.
+        setUbigeoSeleccionado(seleccion || null);
+        setForm((prev) => ({ ...prev, ubigeoId: "" }));
+    };
     return (
         <div className="flex flex-wrap">
 
@@ -90,20 +128,23 @@ const DatosPlanta = ({ set, initialData }) => {
                 placeholder="Dirección completa"
             />
 
-            {/* Ubigeo - Autocomplete */}
-            <Input
-                label="Ubigeo"
-                type="autocomplete"
-                name="ubigeoId"
-                value={form.ubigeoId}
-                setForm={setForm}
-                fetchData="/certificaciones/getUbigeoPaginacion"
-                setOptions={setUbigeoOptions}
-                ancho={"!w-56"}
-                field={(option) => `${option.distrito} - ${option.provincia} - ${option.departamento}`}
-                options={ubigeoOptions}
-                placeholder="Distrito - Provincia - Departamento"
-            />
+            {/* Ubigeo: se guarda solo el ID tras escoger una opción. */}
+            <div className="flex flex-col mx-3 max-md:w-full h-20">
+                <label className="text-base font-medium text-gray-700">Ubigeo</label>
+                <AutoComplete
+                    value={ubigeoSeleccionado}
+                    suggestions={ubigeoOptions}
+                    completeMethod={buscarUbigeo}
+                    onChange={seleccionarUbigeo}
+                    field="codigo"
+                    itemTemplate={(option) => `${option.codigo} · ${option.distrito} - ${option.provincia} - ${option.departamento}`}
+                    dropdown
+                    forceSelection
+                    placeholder="Busca código, distrito, provincia o departamento"
+                    className="mt-1 min-w-56"
+                    inputClassName="w-full"
+                />
+            </div>
             {/* Actividad Económica (CIIU) */}
             <Input
                 label="Actividad Económica (CIIU)"
